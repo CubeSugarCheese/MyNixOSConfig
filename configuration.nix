@@ -89,7 +89,9 @@ in
   programs.steam = {
     enable = true;
     fontPackages = with pkgs; [
-      noto-fonts-cjk-sans # 或 noto-fonts-cjk-serif
+      noto-fonts
+      noto-fonts-color-emoji
+      noto-fonts-cjk-sans
     ];
     extraCompatPackages = with pkgs; [
       proton-ge-bin
