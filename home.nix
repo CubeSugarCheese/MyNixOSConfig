@@ -165,6 +165,7 @@ in
     yubioath-flutter
     splayer-next
     variety
+    peazip
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
     localPkgs.ab-download-manager
     localPkgs.wpsoffice
@@ -176,6 +177,7 @@ in
     jdk25
     ## python
     python314
+    pyrefly
     ## typst
     typst
     ## javascript
@@ -195,13 +197,15 @@ in
       ms-ceintl.vscode-language-pack-zh-hans
 
       # language support
+      redhat.vscode-xml
       jnoortheen.nix-ide
       localPkgs.clice
       tamasfe.even-better-toml
       dbaeumer.vscode-eslint
+      bradlc.vscode-tailwindcss
       esbenp.prettier-vscode
       ms-python.python
-      ms-python.vscode-pylance
+      localPkgs.vscode-pyrefly
       ms-python.debugpy
       charliermarsh.ruff
       rust-lang.rust-analyzer
@@ -254,7 +258,7 @@ in
   };
 
   home.sessionVariables = {
-    EDITOR = "code --wait";
+    EDITOR = "codium --wait";
     RUST_SRC_PATH = "${rustToolchain}/lib/rustlib/src/rust/library";
   };
 

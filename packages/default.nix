@@ -6,4 +6,5 @@
   personal-fonts = callPackage ./personal-fonts { };
   plangothic = callPackage ./plangothic.nix { };
   wpsoffice = callPackage ./wpsoffice.nix { };
+  vscode-pyrefly = callPackage ./vscode-pyrefly.nix { };
 }
