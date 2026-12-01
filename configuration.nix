@@ -74,6 +74,7 @@ in
     extraGroups = [
       "networkmanager"
       "wheel"
+      "docker"
     ];
   };
 
@@ -242,8 +243,10 @@ in
   };
 
   virtualisation.virtualbox.host.enable = true;
-  users.extraGroups.vboxusers.members = [ "cubic" ];
   virtualisation.virtualbox.host.enableExtensionPack = true;
+  users.extraGroups.vboxusers.members = [ "cubic" ];
+
+  virtualisation.docker.enable = true;
 
   # list all installed packages in /etc/current-system-packages
   environment.etc."current-system-packages".text =

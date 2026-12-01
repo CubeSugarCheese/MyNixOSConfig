@@ -154,6 +154,7 @@ in
     claude-code
     codex
     android-tools
+    act
     # gui software
     google-chrome
     wechat
