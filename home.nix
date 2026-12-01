@@ -32,13 +32,110 @@ in
   '';
 
   # Default to simplified Chinese when entering either pinyin schema.
+  xdg.dataFile."fcitx5/rime/luna_pinyin.custom.yaml".force = true;
   xdg.dataFile."fcitx5/rime/luna_pinyin.custom.yaml".text = ''
     patch:
       "switches/@2/reset": 1
+      "schema/dependencies/+": [ch3, en2]
+      "engine/segmentors/@before 2": affix_segmentor@download_en2_prefixed
+      "engine/translators/+":
+        - script_translator@download_ch3
+        - table_translator@download_en2
+        - table_translator@download_en2_prefixed
+      download_ch3:
+        dictionary: ch3
+        prism: ch3
+        user_dict: ch3
+        enable_sentence: false
+        enable_completion: true
+        initial_quality: 1
+      download_en2:
+        dictionary: en2
+        prism: en2
+        user_dict: en2
+        enable_sentence: false
+        enable_completion: true
+        initial_quality: 0.5
+      "recognizer/patterns/download_en2_prefixed": "^;[A-Za-z0-9@.'-]*$"
+      download_en2_prefixed:
+        dictionary: en2
+        prism: en2
+        user_dict: en2
+        tag: download_en2_prefixed
+        prefix: ";"
+        delimiter: " "
+        tips: "〔英文词库〕"
+        enable_sentence: false
+        enable_completion: true
   '';
+  xdg.dataFile."fcitx5/rime/terra_pinyin.custom.yaml".force = true;
   xdg.dataFile."fcitx5/rime/terra_pinyin.custom.yaml".text = ''
     patch:
       "switches/@2/reset": 1
+      "schema/dependencies/+": [ch3, en2]
+      "engine/segmentors/@before 2": affix_segmentor@download_en2_prefixed
+      "engine/translators/+":
+        - script_translator@download_ch3
+        - table_translator@download_en2
+        - table_translator@download_en2_prefixed
+      download_ch3:
+        dictionary: ch3
+        prism: ch3
+        user_dict: ch3
+        enable_sentence: false
+        enable_completion: true
+        initial_quality: 1
+      download_en2:
+        dictionary: en2
+        prism: en2
+        user_dict: en2
+        enable_sentence: false
+        enable_completion: true
+        initial_quality: 0.5
+      "recognizer/patterns/download_en2_prefixed": "^;[A-Za-z0-9@.'-]*$"
+      download_en2_prefixed:
+        dictionary: en2
+        prism: en2
+        user_dict: en2
+        tag: download_en2_prefixed
+        prefix: ";"
+        delimiter: " "
+        tips: "〔英文词库〕"
+        enable_sentence: false
+        enable_completion: true
+  '';
+
+  # Imported dictionaries remain writable in the Rime user data directory.
+  xdg.dataFile."fcitx5/rime/ch3.schema.yaml".force = true;
+  xdg.dataFile."fcitx5/rime/ch3.schema.yaml".text = ''
+    schema:
+      schema_id: ch3
+      name: 中文导入词库
+      version: "1"
+    translator:
+      dictionary: ch3
+      prism: ch3
+    speller:
+      alphabet: abcdefghijklmnopqrstuvwxyz
+      delimiter: " '"
+      algebra:
+        - abbrev/^([a-z]).+$/$1/
+        - abbrev/^([zcs]h).+$/$1/
+        - derive/^([nl])ve$/$1ue/
+        - derive/^([jqxy])u/$1v/
+  '';
+  xdg.dataFile."fcitx5/rime/en2.schema.yaml".force = true;
+  xdg.dataFile."fcitx5/rime/en2.schema.yaml".text = ''
+    schema:
+      schema_id: en2
+      name: 英文导入词库
+      version: "1"
+    translator:
+      dictionary: en2
+      prism: en2
+    speller:
+      alphabet: abcdefghijklmnopqrstuvwxyz
+      algebra: []
   '';
 
   # Keep a separate name from the mutable autostart item written by the app.
