@@ -19,8 +19,7 @@ in
   boot.loader.systemd-boot.configurationLimit = 10; # 防止 /boot 被旧内核塞满
   boot.consoleLogLevel = 2;
 
-  # Pin the kernel to Linux 7.2
-  boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_2;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   boot.extraModprobeConfig = ''
     options hid_apple fnmode=2
