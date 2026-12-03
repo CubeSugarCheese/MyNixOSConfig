@@ -47,6 +47,31 @@ nix build .#plangothic
 nix build .#wpsoffice
 ```
 
+## rclone 接入 Google Drive
+
+通过 `nh os switch .` 安装 rclone。在 [Google Cloud Console](https://console.cloud.google.com/)
+为项目启用 **Google Drive API**，配置 OAuth 同意屏幕，并创建类型为 **桌面应用** 的 OAuth 客户端。
+如果外部应用处于测试状态，先把要授权的 Google 账号加入测试用户。测试状态下的授权通常在 7 天后过期。
+详见 [rclone 的 OAuth 客户端设置说明](https://rclone.org/drive/#making-your-own-client-id)。
+
+以普通用户运行 `rclone config`，按提示创建连接：
+
+1. 选 `n` 新建，名称填 `google-driver`，存储类型填 `drive`。
+2. 输入 OAuth 客户端 ID 和密钥。需要上传时选择 `drive`，只需浏览和下载时选择 `drive.readonly`。
+3. 服务账号文件留空，跳过高级配置，选择用本机浏览器登录并授权。个人云端硬盘在 Shared Drive 提示处选 `n`，最后保存。
+
+授权后检查能否列出网盘根目录：
+
+```sh
+rclone lsf google-driver:
+```
+
+OAuth 凭据保存在本机的 rclone 配置文件中。用 `rclone config file` 查看路径，避免把该文件提交到 Git。
+
+Home Manager 会在登录后通过 `rclone-google-drive.service` 将 `google-driver:` 挂载到 `~/GoogleDrive`。
+可以用 `systemctl --user status rclone-google-drive.service` 查看状态，用
+`systemctl --user stop rclone-google-drive.service` 卸载。
+
 ## 不通过 flake 复用本地包
 
 包集合不依赖 flakes；可以直接用调用方提供的 nixpkgs 实例化：

@@ -243,6 +243,7 @@ in
     # cli software
     fastfetch
     ripgrep
+    rclone
     xcape
     nix-weather
     p7zip
@@ -356,6 +357,26 @@ in
     enable = true;
     enableSshSupport = true;
     pinentry.package = pkgs.pinentry-qt;
+  };
+
+  systemd.user.services.rclone-google-drive = {
+    Unit = {
+      Description = "Mount Google Drive with rclone";
+      After = [ "network-online.target" ];
+    };
+
+    Service = {
+      Type = "notify";
+      Environment = "PATH=/run/wrappers/bin:/run/current-system/sw/bin";
+      ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p %h/GoogleDrive";
+      ExecStart = ''${pkgs.rclone}/bin/rclone mount google-driver: %h/GoogleDrive --config="${config.xdg.configHome}/rclone/rclone.conf" --vfs-cache-mode writes'';
+      ExecStop = "/run/wrappers/bin/fusermount3 -u %h/GoogleDrive";
+      TimeoutStartSec = "30s";
+      Restart = "on-failure";
+      RestartSec = "15s";
+    };
+
+    Install.WantedBy = [ "default.target" ];
   };
 
   home.sessionVariables = {
