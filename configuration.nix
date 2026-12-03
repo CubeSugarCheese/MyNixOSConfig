@@ -88,6 +88,16 @@ in
 
   programs.steam = {
     enable = true;
+    package = pkgs.steam.override {
+      steam-unwrapped = pkgs.steam-unwrapped.overrideAttrs (oldAttrs: {
+        # PRIME Sync already uses NVIDIA for X11. Offload makes OpenGL copy frames through X11.
+        postInstall = oldAttrs.postInstall + ''
+          substituteInPlace "$out/share/applications/steam.desktop" \
+            --replace-fail 'PrefersNonDefaultGPU=true' 'PrefersNonDefaultGPU=false' \
+            --replace-fail 'X-KDE-RunOnDiscreteGpu=true' 'X-KDE-RunOnDiscreteGpu=false'
+        '';
+      });
+    };
     fontPackages = with pkgs; [
       noto-fonts
       noto-fonts-color-emoji
