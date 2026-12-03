@@ -252,6 +252,7 @@ in
     codex
     android-tools
     act
+    openssl
     # gui software
     google-chrome
     wechat
@@ -265,6 +266,8 @@ in
     variety
     peazip
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
+    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-no-fhs
+    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
     localPkgs.ab-download-manager
     localPkgs.wpsoffice
     # language enviroment
