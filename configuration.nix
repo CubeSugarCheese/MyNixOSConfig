@@ -117,7 +117,21 @@ in
   };
 
   programs.gpaste.enable = true;
-  programs.localsend.enable = true;
+  programs.localsend = {
+    enable = true;
+    # Work around the Dart wrapper passing literal quotes in the zlib path.
+    package = pkgs.symlinkJoin {
+      inherit (pkgs.localsend) name meta;
+      paths = [ pkgs.localsend ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        rm "$out/bin/localsend_app"
+        makeWrapper "${pkgs.localsend}/bin/localsend_app" "$out/bin/localsend_app" --prefix LD_LIBRARY_PATH : "${
+          lib.makeLibraryPath [ pkgs.zlib ]
+        }:${pkgs.localsend}/app/localsend/lib"
+      '';
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     git
