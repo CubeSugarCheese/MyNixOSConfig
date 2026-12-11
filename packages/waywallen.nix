@@ -48,6 +48,7 @@ appimageTools.wrapAppImage {
       glib-networking
       gtk4
       libva
+      lz4
       webkitgtk_6_0
     ];
 
