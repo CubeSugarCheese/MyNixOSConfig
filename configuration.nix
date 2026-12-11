@@ -44,7 +44,20 @@ in
 
   # Enable the Cinnamon Desktop Environment
   services.xserver.desktopManager.cinnamon.enable = true;
-  services.xserver.displayManager.lightdm.enable = true;
+  services.xserver.displayManager.lightdm = {
+    enable = true;
+    background = localPkgs.windows10-wallpaper.filePath;
+  };
+
+  # Single source of truth for hardware power/lid actions (Cinnamon mirrors this in home.nix).
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+    HandlePowerKey = "poweroff";
+    HandleSuspendKey = "suspend";
+    HandleHibernateKey = "hibernate";
+  };
 
   # Configure keymap in X11
   services.xserver.xkb = {

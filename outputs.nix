@@ -31,6 +31,7 @@ in
       personal-fonts
       plangothic
       waywallen
+      windows10-wallpaper
       wpsoffice
       ;
   };

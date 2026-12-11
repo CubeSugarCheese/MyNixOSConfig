@@ -2,12 +2,35 @@ inputs:
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
 
 let
   localPkgs = pkgs.callPackage ./packages { };
+
+  logindLogin = osConfig.services.logind.settings.Login;
+
+  mapLogindPowerAction =
+    {
+      ignoreAction,
+      action,
+    }:
+    {
+      ignore = ignoreAction;
+      suspend = "suspend";
+      hybrid-sleep = "suspend";
+      suspend-then-hibernate = "suspend";
+      hibernate = "hibernate";
+      poweroff = "shutdown";
+      halt = "shutdown";
+    }
+    .${action} or (throw "Unsupported systemd-logind action for Cinnamon power mapping: ${action}");
+
+  lidBatteryAction = logindLogin.HandleLidSwitch or "suspend";
+  lidAcAction = logindLogin.HandleLidSwitchExternalPower or lidBatteryAction;
+  lidDockedAction = logindLogin.HandleLidSwitchDocked or "ignore";
 
   rustToolchain = pkgs.rust-bin.stable.latest.default.override {
     extensions = [
@@ -201,6 +224,40 @@ in
   dconf.settings."org/cinnamon/desktop/keybindings/wm" = {
     switch-input-source = [ "XF86Keyboard" ];
     switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
+  };
+
+  dconf.settings."org/cinnamon/desktop/background" = {
+    picture-uri = "file://${localPkgs.windows10-wallpaper.filePath}";
+    picture-options = "zoom";
+  };
+
+  dconf.settings."org/cinnamon/desktop/background/slideshow" = {
+    slideshow-enabled = false;
+  };
+
+  # Mirror NixOS systemd-logind hardware power/lid actions so logout/reboot never races logind.
+  dconf.settings."org/cinnamon/settings-daemon/plugins/power" = {
+    lid-close-battery-action = mapLogindPowerAction {
+      ignoreAction = "blank";
+      action = lidBatteryAction;
+    };
+    lid-close-ac-action = mapLogindPowerAction {
+      ignoreAction = "blank";
+      action = lidAcAction;
+    };
+    lid-close-suspend-with-external-monitor = lidDockedAction != "ignore";
+    button-power = mapLogindPowerAction {
+      ignoreAction = "nothing";
+      action = logindLogin.HandlePowerKey or "poweroff";
+    };
+    button-suspend = mapLogindPowerAction {
+      ignoreAction = "nothing";
+      action = logindLogin.HandleSuspendKey or "suspend";
+    };
+    button-hibernate = mapLogindPowerAction {
+      ignoreAction = "nothing";
+      action = logindLogin.HandleHibernateKey or "hibernate";
+    };
   };
 
   services.xcape = {
