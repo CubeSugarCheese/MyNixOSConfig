@@ -408,6 +408,51 @@ in
     pinentry.package = pkgs.pinentry-qt;
   };
 
+  # Manage GnuPG keyboxd via systemd socket activation (matching gpg-agent)
+  # so it shuts down cleanly on logout/shutdown and clears stale dotlocks
+  # after an unclean power-off before opening pubring.db.
+  systemd.user.sockets.keyboxd = {
+    Unit = {
+      Description = "GnuPG public key management daemon";
+    };
+
+    Socket = {
+      ListenStream = "%t/gnupg/S.keyboxd";
+      FileDescriptorName = "std";
+      Service = "keyboxd.service";
+      SocketMode = "0600";
+      DirectoryMode = "0700";
+    };
+
+    Install.WantedBy = [ "sockets.target" ];
+  };
+
+  systemd.user.services.keyboxd = {
+    Unit = {
+      Description = "GnuPG public key management daemon";
+      Requires = [ "keyboxd.socket" ];
+      After = [ "keyboxd.socket" ];
+      RefuseManualStart = true;
+    };
+
+    Service = {
+      Environment = "GNUPGHOME=${config.home.homeDirectory}/.gnupg";
+      ExecStartPre = toString (
+        pkgs.writeShellScript "keyboxd-clean-stale-locks" ''
+          set -eu
+          uid="$(${pkgs.coreutils}/bin/id -u)"
+          keyboxDir="${config.home.homeDirectory}/.gnupg/public-keys.d"
+          if [ -d "$keyboxDir" ] && ! ${pkgs.procps}/bin/pgrep -u "$uid" -x keyboxd >/dev/null 2>&1; then
+            ${pkgs.findutils}/bin/find "$keyboxDir" -maxdepth 1 -type f \( -name 'pubring.db.lock' -o -name '.#lk*' \) -delete
+          fi
+        ''
+      );
+      ExecStart = "${pkgs.gnupg}/libexec/keyboxd --supervised";
+      ExecReload = "${pkgs.gnupg}/bin/gpgconf --reload keyboxd";
+      IgnoreSIGPIPE = true;
+    };
+  };
+
   systemd.user.services.rclone-google-drive = {
     Unit = {
       Description = "Mount Google Drive with rclone";
