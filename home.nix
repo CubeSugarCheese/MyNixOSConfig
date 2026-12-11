@@ -239,6 +239,19 @@ in
     "Xft.dpi" = 172;
   };
 
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true; # 自动创建英文目录
+    desktop = "${config.home.homeDirectory}/Desktop";
+    documents = "${config.home.homeDirectory}/Documents";
+    download = "${config.home.homeDirectory}/Downloads";
+    music = "${config.home.homeDirectory}/Music";
+    pictures = "${config.home.homeDirectory}/Pictures";
+    publicShare = "${config.home.homeDirectory}/Public";
+    templates = "${config.home.homeDirectory}/Templates";
+    videos = "${config.home.homeDirectory}/Videos";
+  };
+
   home.packages = with pkgs; [
     # cli software
     fastfetch
@@ -254,6 +267,7 @@ in
     android-tools
     act
     openssl
+    jq
     # gui software
     google-chrome
     wechat
