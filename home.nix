@@ -153,47 +153,25 @@ in
     '';
   };
 
-  # Variety rewrites its preferences and autostart entry, so seed writable
-  # files once rather than linking them to read-only Nix store files.
-  home.activation.initVariety =
-    let
-      initialConfig = pkgs.writeText "variety.conf" ''
-        change_on_start = True
-        change_enabled = True
-        change_interval = 86400
-        internet_enabled = True
-        wallpaper_display_mode = gnome-zoom
-        quota_enabled = True
-        quota_size = 500
-        clock_enabled = False
-        quotes_enabled = False
-        smart_enabled = False
-        sync_enabled = False
-        stats_enabled = False
+  xdg.configFile."autostart/org.waywallen.waywallen.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Waywallen
+    Exec=${lib.getExe localPkgs.waywallen} --no-ui
+    Icon=org.waywallen.waywallen
+    Terminal=false
+  '';
 
-        [sources]
-        src1 = True|bing|https://www.bing.com/gallery/
-        src2 = False|favorites|The Favorites folder
-        src3 = False|fetched|The Fetched folder
-      '';
-      autostartEntry = pkgs.writeText "variety.desktop" ''
-        [Desktop Entry]
-        Type=Application
-        Name=Variety
-        Exec=${pkgs.variety}/bin/variety
-        Icon=variety
-        Terminal=false
-        X-GNOME-Autostart-Delay=10
-      '';
+  # Move the writable autostart entry left by older generations out of XDG autostart.
+  home.activation.disableVarietyAutostart =
+    let
+      oldAutostart = "${config.xdg.configHome}/autostart/variety.desktop";
+      backupDir = "${config.xdg.configHome}/variety";
     in
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      if [ ! -e "${config.xdg.configHome}/variety/variety.conf" ]; then
-        run ${pkgs.coreutils}/bin/install -Dm644 ${initialConfig} \
-          "${config.xdg.configHome}/variety/variety.conf"
-      fi
-      if [ ! -e "${config.xdg.configHome}/autostart/variety.desktop" ]; then
-        run ${pkgs.coreutils}/bin/install -Dm644 ${autostartEntry} \
-          "${config.xdg.configHome}/autostart/variety.desktop"
+      if [ -e ${lib.escapeShellArg oldAutostart} ] || [ -L ${lib.escapeShellArg oldAutostart} ]; then
+        run ${pkgs.coreutils}/bin/mkdir -p -- ${lib.escapeShellArg backupDir}
+        run ${pkgs.coreutils}/bin/mv --backup=numbered -- ${lib.escapeShellArg oldAutostart} ${lib.escapeShellArg "${backupDir}/variety.desktop.disabled"}
       fi
     '';
 
@@ -278,12 +256,12 @@ in
     github-desktop
     yubioath-flutter
     splayer-next
-    variety
     peazip
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.dsh
     inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-no-fhs
     inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
     localPkgs.ab-download-manager
+    localPkgs.waywallen
     localPkgs.wpsoffice
     # language enviroment
     ## nix

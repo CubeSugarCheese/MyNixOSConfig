@@ -28,6 +28,7 @@ in
       clice
       personal-fonts
       plangothic
+      waywallen
       wpsoffice
       ;
   };
