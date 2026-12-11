@@ -2,6 +2,7 @@
   appimageTools,
   fetchurl,
   lib,
+  open-wallpaper-engine,
   writeShellScript,
 }:
 
@@ -13,6 +14,7 @@ let
     url = "https://github.com/waywallen/waywallen/releases/download/v${version}/waywallen-${version}-x86_64.AppImage";
     hash = "sha256-FIz/rGp0Tnso59QhrJoGkoOicMpfVlI2WFUUmwDCojg=";
   };
+
   webHelper = writeShellScript "waywallen-web-helper" ''
     export GIO_EXTRA_MODULES="/usr/lib64/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
     # The WebKit login window cannot initialize GBM/EGL on this NVIDIA X11 setup.
@@ -25,18 +27,21 @@ let
 
     exec "''${0%/*}/.waywallen-web-helper" "$@"
   '';
+
   appimage = appimageTools.extract {
     inherit pname version src;
     postExtract = ''
       mv "$out/usr/bin/waywallen-web-helper" "$out/usr/bin/.waywallen-web-helper"
       install -m755 ${webHelper} "$out/usr/bin/waywallen-web-helper"
+      ln -s ${open-wallpaper-engine}/share/waywallen/plugins/org.waywallen.open-wallpaper-engine \
+        "$out/usr/share/waywallen/plugins/org.waywallen.open-wallpaper-engine"
     '';
   };
 in
 appimageTools.wrapAppImage {
   inherit pname version;
   contents = appimage;
-  passthru = { inherit src; };
+  passthru = { inherit open-wallpaper-engine src; };
 
   extraPkgs =
     pkgs: with pkgs; [

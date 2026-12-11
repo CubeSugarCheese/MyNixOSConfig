@@ -26,6 +26,8 @@ in
     inherit (localPkgs)
       ab-download-manager
       clice
+      lito
+      open-wallpaper-engine
       personal-fonts
       plangothic
       waywallen
