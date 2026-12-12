@@ -17,6 +17,12 @@
         prev.libxi
       ];
 
+      mesonFlags = [
+        (prev.lib.mesonOption "control-center-keybindings-dir" "${placeholder "out"}/share/gnome-control-center/keybindings")
+        (prev.lib.mesonOption "dbus-services-dir" "${placeholder "out"}/share/dbus-1/services")
+        (prev.lib.mesonOption "systemd-user-unit-dir" "${placeholder "out"}/etc/systemd/user")
+      ];
+
       # Cinnamon keeps the previous sessionPath in LD_LIBRARY_PATH
       # during a live switch. Never load an older libgpaste from it.
       preFixup = (old.preFixup or "") + ''

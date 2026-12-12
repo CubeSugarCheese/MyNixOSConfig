@@ -43,7 +43,7 @@ in
   services.xserver.enable = true;
 
   # Enable the Cinnamon Desktop Environment
-  services.xserver.desktopManager.cinnamon.enable = true;
+  services.desktopManager.cinnamon.enable = true;
   services.xserver.displayManager.lightdm = {
     enable = true;
     background = localPkgs.windows10-wallpaper.filePath;
@@ -117,7 +117,18 @@ in
       noto-fonts-cjk-sans
     ];
     extraCompatPackages = with pkgs; [
-      proton-ge-bin
+      # Temporary override until nixos-unstable updates proton-ge-bin to >= GE-Proton11-18
+      # (fixes X11 minimize/restore main-thread deadlock in Unity 6 / D3D12 games like Limbus Company).
+      (proton-ge-bin.overrideAttrs (
+        finalAttrs: _prevAttrs: {
+          version = "GE-Proton11-18";
+          toolName = "${finalAttrs.version}-x86_64";
+          src = fetchzip {
+            url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${finalAttrs.version}/${finalAttrs.version}-x86_64.tar.gz";
+            hash = "sha256-7j7oukmHaVddBGG3QxrXXf2mP935C8WPZjWXkD8qtG4=";
+          };
+        }
+      ))
       dwproton-bin
     ];
   };
