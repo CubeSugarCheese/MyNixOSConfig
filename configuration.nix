@@ -15,9 +15,8 @@ in
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.timeout = 10;
+  boot.loader.timeout = 2;
   boot.loader.systemd-boot.configurationLimit = 10; # 防止 /boot 被旧内核塞满
-  boot.consoleLogLevel = 2;
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
